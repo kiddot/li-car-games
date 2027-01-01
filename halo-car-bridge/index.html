@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="metaThemeColor" content="#050817" />
+  <title>星环小车冲冲冲 · 亲子双人搭桥 | 理想大屏AI创意大赛</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-color-mode="dark">
+  <!-- 全屏童话星光画布 -->
+  <canvas id="gameCanvas" aria-label="星环小车亲子双人搭桥画布"></canvas>
+
+  <!-- 顶部极简大字号 HUD（后排坐姿清晰可读） -->
+  <header id="topHud" class="top-hud">
+    <div class="hud-left">
+      <div class="hud-metric star-metric">
+        <span class="metric-icon">★</span>
+        <span class="metric-val" id="hudStars">0</span>
+      </div>
+      <div class="hud-metric heart-metric" id="hudCoopMetric">
+        <span class="metric-icon">❤</span>
+        <span class="metric-val" id="hudCombo">0</span>
+      </div>
+      <div class="energy-bar-wrap" id="hudEnergyWrap" title="5C 超充彩虹能量">
+        <span class="energy-label">⚡5C</span>
+        <div class="energy-track">
+          <div class="energy-fill" id="hudEnergyFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-progress-wrap">
+      <span class="progress-world" id="hudWorldLabel">星光露营道</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="hudProgressFill"></div>
+        <span class="progress-car-dot" id="hudProgressDot">🚗</span>
+      </div>
+      <span class="progress-pct" id="hudProgressPct">0%</span>
+    </div>
+
+    <div class="hud-right">
+      <span class="gamepad-pill hidden" id="hudGamepadPill">🎮 手柄</span>
+      <button type="button" class="icon-btn" id="btnPause" title="暂停" aria-label="暂停">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <rect x="6" y="5" width="4" height="14" rx="1.5"></rect>
+          <rect x="14" y="5" width="4" height="14" rx="1.5"></rect>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnFullscreen" title="进入全屏" aria-label="进入全屏">
+        <svg id="iconFsEnter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <svg id="iconFsExit" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14h6v6"></path>
+          <path d="M20 10h-6V4"></path>
+          <path d="M14 10l7-7"></path>
+          <path d="M3 21l7-7"></path>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnSettings" title="设置与原创信息" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 底部超大低龄友好双人触控区（游戏进行中显示） -->
+  <div id="coopControls" class="play-controls hidden">
+    <button type="button" class="touch-pad pad-kid" id="btnKidJump">
+      <span class="pad-icon">🌈</span>
+      <span class="pad-text">
+        <strong>宝宝 · 彩虹跳跃</strong>
+        <small>轻点左半屏均可起跳 / 二段跳</small>
+      </span>
+    </button>
+
+    <div class="parent-pad-group">
+      <button type="button" class="touch-pad pad-bridge" id="btnParentBridge">
+        <span class="pad-icon">✨</span>
+        <span class="pad-text">
+          <strong>爸妈 · 架彩虹桥</strong>
+          <small>一键铺桥跨峡谷</small>
+        </span>
+      </button>
+      <button type="button" class="touch-pad pad-cloud" id="btnParentCloud">
+        <span class="pad-icon">☁️</span>
+        <span class="pad-text">
+          <strong>吹云朵蹦床</strong>
+          <small>弹飞吃高空大星</small>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div id="raceControls" class="play-controls hidden">
+    <button type="button" class="touch-pad pad-kid" id="btnRaceP1Jump">
+      <span class="pad-icon">🚗</span>
+      <span class="pad-text">
+        <strong>1P 飞行员理子 · 跳跃</strong>
+        <small>上跑道 · 点左半屏也可跳</small>
+      </span>
+    </button>
+    <button type="button" class="touch-pad pad-duck" id="btnRaceP2Jump">
+      <span class="pad-icon">🐤</span>
+      <span class="pad-text">
+        <strong>2P 没鸭力萌鸭 · 跳跃</strong>
+        <small>下跑道 · 点右半屏也可跳</small>
+      </span>
+    </button>
+  </div>
+
+  <!-- 窄窗/竖屏保持横版提示条（置顶避让，不遮挡底部操作） -->
+  <div id="portraitBanner" class="portrait-banner hidden">
+    <span>当前窗口较窄，已自动保持横屏版式；推荐横屏或在理想车机大屏亲子同玩</span>
+    <button type="button" id="btnClosePortrait">知道了</button>
+  </div>
+
+  <!-- 主大厅弹窗（背景实时展示理子与没鸭力驾星环小车飞驰！） -->
+  <section id="lobbyOverlay" class="overlay-backdrop">
+    <div class="cockpit-card lobby-card">
+      <div class="lobby-header">
+        <div>
+          <div class="brand-kicker">理想毛绒 IP 公仔 · 低龄亲子双人同屏</div>
+          <h1 class="brand-title">星环小车冲冲冲 <span class="title-accent">亲子搭桥</span></h1>
+        </div>
+        <div class="header-chips">
+          <div class="screen-chip"><span class="chip-dot"></span><span id="screenModeText">全景屏超宽视野</span></div>
+          <div class="screen-chip hidden" id="lobbyGamepadChip"><span class="chip-dot"></span><span id="lobbyGamepadText">手柄已就绪</span></div>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- 左栏：玩法模式选择 -->
+        <div class="panel-group">
+          <div class="group-label">选择亲子玩法（3–7 岁友好 · 零挫败感）</div>
+          <div class="mode-cards">
+            <button type="button" class="mode-card active" data-mode="coop" id="modeCardCoop">
+              <div class="mode-badge">暖心协作王牌</div>
+              <div class="mode-name">亲子搭桥大闯关</div>
+              <div class="mode-desc">宝宝管跳跃吃星，爸妈架星环彩虹桥 + 吹云朵垫，热气球温柔兜底不哭闹！</div>
+            </button>
+            <button type="button" class="mode-card" data-mode="race" id="modeCardRace">
+              <div class="mode-badge alt">双人欢乐对抗</div>
+              <div class="mode-name">双车彩虹竞速</div>
+              <div class="mode-desc">毛绒理子 vs 没鸭力上下双跑道冲刺，集满 5C 闪电变身彩虹火箭！</div>
+            </button>
+          </div>
+
+          <div class="assist-row" id="assistRow">
+            <span class="inline-label">单人试玩护航（自动帮搭桥）</span>
+            <button type="button" class="toggle-pill" id="toggleAutoAssist">关闭（双人手搭）</button>
+          </div>
+        </div>
+
+        <!-- 右栏：童话主题路线与车速 -->
+        <div class="panel-group">
+          <div class="group-label">选择梦幻路线与宝宝车速</div>
+
+          <div class="option-row">
+            <span class="inline-label">梦幻赛道</span>
+            <div class="seg-group" id="worldSegGroup">
+              <button type="button" class="seg-btn active" data-world="starlight">星光露营道</button>
+              <button type="button" class="seg-btn" data-world="candy">糖果彩虹城</button>
+              <button type="button" class="seg-btn" data-world="spring">新春烟火道</button>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <span class="inline-label">车速难度</span>
+            <div class="seg-group" id="speedSegGroup">
+              <button type="button" class="seg-btn" data-speed="slow">3岁+ 悠游</button>
+              <button type="button" class="seg-btn active" data-speed="normal">4-6岁 快乐</button>
+              <button type="button" class="seg-btn" data-speed="fast">6岁+ 极速</button>
+            </div>
+          </div>
+
+          <div class="hero-cast-strip">
+            <span class="cast-tag">主角团：</span>
+            <span class="cast-pill lizi">✨ 飞行员毛绒理子</span>
+            <span class="cast-pill duck">🐤 没鸭力萌鸭</span>
+            <span class="cast-pill car">🚗 Q版星环小车</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 进度恢复条 -->
+      <div id="resumeBar" class="resume-bar hidden">
+        <div class="resume-info">
+          <span class="resume-tag">进度已保存</span>
+          <span id="resumeSummaryText">上次闯关进度 42% · ★ 18</span>
+        </div>
+        <div class="resume-actions">
+          <button type="button" class="btn-resume" id="btnResumeSaved">继续上次闯关</button>
+          <button type="button" class="btn-discard" id="btnDiscardSaved">清除</button>
+        </div>
+      </div>
+
+      <div class="lobby-footer">
+        <button type="button" class="btn-primary btn-launch" id="btnStartGame">
+          <span>出发冲冲冲！</span>
+          <span class="launch-sub" id="launchSubText">亲子搭桥 · 星光露营道</span>
+        </button>
+        <div class="footer-secondary">
+          <button type="button" class="btn-ghost" id="btnStartFullscreen">全屏模式</button>
+          <button type="button" class="btn-ghost" id="btnOpenSettingsFromLobby">设置 / 原创信息</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 暂停弹窗 -->
+  <section id="pauseOverlay" class="overlay-backdrop hidden">
+    <div class="cockpit-card compact-card">
+      <div class="modal-head center-head">
+        <div>
+          <h2>小车先歇一会儿</h2>
+          <div class="modal-sub" id="pauseSubText">当前进度 0% · 收集 ★ 0</div>
+        </div>
+      </div>
+      <div class="compact-actions">
+        <button type="button" class="btn-primary" id="btnResume">继续出发</button>
+        <button type="button" class="btn-ghost" id="btnPauseRestart">重新开始本关</button>
+        <button type="button" class="btn-ghost" id="btnPauseSettings">设置与原创信息</button>
+        <button type="button" class="btn-ghost danger" id="btnBackToLobby">返回主大厅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 冲线通关 / 竞速发奖庆祝弹窗（双方皆有可爱奖章与鼓励！） -->
+  <section id="victoryOverlay" class="overlay-backdrop hidden">
+    <div class="cockpit-card victory-card">
+      <div class="victory-kicker">5C 终点站达成 · CELEBRATION</div>
+      <h2 class="victory-title" id="victoryTitle">太棒啦！亲子默契满分通关！</h2>
+      <div class="victory-medal" id="victoryMedal">🏆 超级星环小司机 & 最佳搭桥拍档 🌈</div>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-val" id="statStars">32</div>
+          <div class="stat-key" id="statKey1">收集星星总数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statBridges">6</div>
+          <div class="stat-key" id="statKey2">架起彩虹桥</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statClouds">5</div>
+          <div class="stat-key" id="statKey3">云朵高空弹飞</div>
+        </div>
+      </div>
+
+      <div class="victory-actions">
+        <button type="button" class="btn-primary" id="btnNextOrAgain">再玩一局！</button>
+        <button type="button" class="btn-ghost" id="btnVictoryLobby">切换赛道 / 模式</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 设置与原创作者认证菜单 -->
+  <section id="settingsOverlay" class="overlay-backdrop hidden">
+    <div class="cockpit-card settings-card">
+      <div class="modal-head">
+        <div>
+          <h2>设置与原创信息</h2>
+          <div class="modal-sub">深浅模式自动跟随、童趣音效、蓝牙手柄及原创作者公示</div>
+        </div>
+        <button type="button" class="icon-btn close-btn" id="btnCloseSettings" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-col">
+          <div class="settings-block">
+            <div class="block-title">深浅外观（默认自动跟随车机系统）</div>
+            <div class="setting-stack">
+              <span class="sub-label">无需刷新实时重绘：暗夜星海 ↔ 晴空童话绘本</span>
+              <div class="seg-group" id="colorModeGroup">
+                <button type="button" class="seg-btn active" data-color-mode="auto">跟随系统</button>
+                <button type="button" class="seg-btn" data-color-mode="dark">暗夜星海(深)</button>
+                <button type="button" class="seg-btn" data-color-mode="light">晴空绘本(浅)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-block">
+            <div class="block-title">音效与屏幕适配</div>
+            <div class="setting-line">
+              <span>童趣马林巴互动音效</span>
+              <button type="button" class="toggle-pill active" id="toggleSound">已开启</button>
+            </div>
+            <div class="setting-line">
+              <span>音量大小</span>
+              <div class="range-wrap">
+                <input type="range" id="volumeSlider" min="0" max="100" value="80" />
+                <span id="volumeValue">80%</span>
+              </div>
+            </div>
+            <div class="setting-stack">
+              <span class="sub-label">屏幕布局模式（适配全景屏 / 双联屏 / 后排屏）</span>
+              <div class="seg-group" id="screenOverrideGroup">
+                <button type="button" class="seg-btn active" data-screen="auto">自动识别</button>
+                <button type="button" class="seg-btn" data-screen="panoramic">全景屏超宽</button>
+                <button type="button" class="seg-btn" data-screen="single">单屏 / 后排屏</button>
+              </div>
+            </div>
+            <div class="diag-line" id="screenDiagText">当前视口：检测中...</div>
+          </div>
+        </div>
+
+        <div class="settings-col">
+          <div class="creator-card">
+            <div class="creator-tag" id="creatorEventTag">#理想大屏AI创意大赛</div>
+            <div class="creator-name-row">
+              <span class="creator-key">原创作者（理想社区昵称）</span>
+              <strong class="creator-nickname" id="creatorNickname">--</strong>
+            </div>
+            <div class="creator-meta-grid">
+              <div>
+                <span class="meta-k">作品名称</span>
+                <span class="meta-v" id="creatorTitle">星环小车冲冲冲 · 亲子双人搭桥</span>
+              </div>
+              <div>
+                <span class="meta-k">参赛方向</span>
+                <span class="meta-v" id="creatorTrack">A赛道 · 互动游戏方向</span>
+              </div>
+            </div>
+            <p class="creator-note" id="creatorDesc"></p>
+            <div class="compliance-pill">
+              纯网页原创绘制 · 无联机无登录 · 不读取车辆及用户隐私数据
+            </div>
+          </div>
+
+          <div class="settings-block">
+            <div class="block-title">蓝牙手柄支持（二排 / 后排屏亲子畅玩）</div>
+            <div class="gamepad-status-line" id="settingsGamepadStatus">当前未连接手柄（触屏随时可用）</div>
+            <div class="car-tip">
+              支持协议：标准蓝牙 HID / XInput 映射主流手柄。协作模式：A 跳跃，X / RB 架彩虹桥，Y / LB 吹云朵垫（2 只手柄时 1P 跳跃、2P 搭桥吹云）；双车竞速支持双人各持一只手柄 A 键跳跃冲刺，Start 暂停。
+            </div>
+            <div class="diag-line" id="careerStatsLine">亲子冒险档案：累计收集 ★ 0 · 通关 0 次</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

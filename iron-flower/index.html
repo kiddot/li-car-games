@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="metaThemeColor" content="#020308" />
+  <title>火树银花 · 非遗打铁花 | 理想大屏AI创意大赛</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-color-mode="dark">
+  <!-- 全屏沉浸画布 -->
+  <canvas id="sceneCanvas" aria-label="火树银花非遗打铁花交互画布"></canvas>
+
+  <!-- 顶部极简状态与控制条（大字号高对比，支持一键纯净隐藏） -->
+  <header id="topBar" class="top-bar">
+    <div class="brand-cluster">
+      <div class="brand-seal">火树银花</div>
+      <div class="brand-copy">
+        <div class="brand-name">非遗打铁花 · 新春全景长卷</div>
+        <div class="gesture-hint" id="gestureHint">滑屏泼洒千度铁花 · 点击放烟花 · 底部上滑放孔明灯</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <span class="status-chip" id="topScreenChip">全景屏超宽长卷</span>
+      <span class="status-chip gamepad-chip hidden" id="topGamepadChip">🎮 手柄就绪</span>
+      <button type="button" class="pill-btn" id="btnPureMode" title="隐藏全部控制栏，进入纯净沉浸观景模式">纯净</button>
+      <button type="button" class="icon-btn" id="btnFullscreen" title="进入全屏" aria-label="进入全屏">
+        <svg id="iconFsEnter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+        <svg id="iconFsExit" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14h6v6"></path>
+          <path d="M20 10h-6V4"></path>
+          <path d="M14 10l7-7"></path>
+          <path d="M3 21l7-7"></path>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnSettings" title="设置与原创作者信息" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 底部极简氛围场景与快捷互动胶囊栏 -->
+  <nav id="bottomDock" class="bottom-dock" aria-label="氛围场景与快捷互动">
+    <div class="dock-scenes" id="sceneTabs">
+      <button type="button" class="scene-tab active" data-scene="iron">铁花盛典</button>
+      <button type="button" class="scene-tab" data-scene="fireworks">烟火长卷</button>
+      <button type="button" class="scene-tab" data-scene="lanterns">祈福灯海</button>
+      <button type="button" class="scene-tab" data-scene="countdown">新年倒计时</button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-actions">
+      <button type="button" class="action-btn accent-btn" id="btnGrandShow">✦ 盛典齐放</button>
+      <button type="button" class="action-btn" id="btnLaunchLantern">放灯 · <span id="blessingTag">岁岁平安</span></button>
+      <button type="button" class="action-btn subtle-btn" id="btnCycleBlessing" title="切换孔明灯祝福词">换祝福</button>
+      <button type="button" class="action-btn subtle-btn" id="btnQuickSound" title="切换音效">音效开</button>
+    </div>
+  </nav>
+
+  <!-- 纯净模式唤醒微钮 -->
+  <button type="button" id="btnWakeDock" class="wake-btn hidden">显示控制栏</button>
+
+  <!-- 窄窗/竖屏保持横版提示条 -->
+  <div id="portraitBanner" class="portrait-banner hidden">
+    <span>当前窗口较窄，已自动保持横屏画卷；推荐横屏或在理想车机大屏沉浸观赏</span>
+    <button type="button" id="btnClosePortrait">知道了</button>
+  </div>
+
+  <!-- 设置与原创作者信息弹窗（严格满足大赛规则 01 + 车机官方 16 条适配） -->
+  <section id="settingsOverlay" class="overlay-backdrop hidden">
+    <div class="settings-card">
+      <div class="modal-head">
+        <div>
+          <h2>设置与原创信息</h2>
+          <div class="modal-sub">深浅画卷跟随、倒计时目标、蓝牙手柄状态及原创作者公示</div>
+        </div>
+        <button type="button" class="icon-btn close-btn" id="btnCloseSettings" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <!-- 左栏：场景外观、性能与音效设置 -->
+        <div class="settings-col">
+          <div class="settings-block">
+            <div class="block-title">深浅外观与画卷呈现</div>
+            <div class="setting-stack">
+              <span class="sub-label">深浅模式（默认自动跟随车机系统实时切换，无需刷新）</span>
+              <div class="seg-group" id="colorModeGroup">
+                <button type="button" class="seg-btn active" data-color-mode="auto">跟随系统</button>
+                <button type="button" class="seg-btn" data-color-mode="dark">墨夜鎏金(深)</button>
+                <button type="button" class="seg-btn" data-color-mode="light">丹青宣纸(浅)</button>
+              </div>
+            </div>
+
+            <div class="setting-stack">
+              <span class="sub-label">新年倒计时目标（倒计时场景下居中展示）</span>
+              <div class="seg-group" id="countdownGroup">
+                <button type="button" class="seg-btn active" data-countdown="auto">智能自动</button>
+                <button type="button" class="seg-btn" data-countdown="newyear">2027元旦</button>
+                <button type="button" class="seg-btn" data-countdown="spring">2027春节</button>
+                <button type="button" class="seg-btn" data-countdown="clock">鎏金时钟</button>
+              </div>
+            </div>
+
+            <div class="setting-stack">
+              <span class="sub-label">铁花与烟花粒子密度</span>
+              <div class="seg-group" id="densityGroup">
+                <button type="button" class="seg-btn" data-density="low">流光轻盈</button>
+                <button type="button" class="seg-btn active" data-density="medium">均衡推荐</button>
+                <button type="button" class="seg-btn" data-density="high">盛典拉满</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-block">
+            <div class="block-title">音效、自动演艺与屏幕适配</div>
+            <div class="setting-line">
+              <span>互动立体音效（打铁花 / 礼花 / 风铃）</span>
+              <button type="button" class="toggle-pill active" id="toggleSound">已开启</button>
+            </div>
+            <div class="setting-line">
+              <span>音量大小</span>
+              <div class="range-wrap">
+                <input type="range" id="volumeSlider" min="0" max="100" value="76" />
+                <span id="volumeValue">76%</span>
+              </div>
+            </div>
+            <div class="setting-line">
+              <span>自动氛围演艺（停靠观赏自动点缀）</span>
+              <button type="button" class="toggle-pill active" id="toggleAutoShow">已开启</button>
+            </div>
+            <div class="setting-stack">
+              <span class="sub-label">屏幕布局模式（适配中控全景屏 / 副驾屏 / 后排屏）</span>
+              <div class="seg-group" id="screenOverrideGroup">
+                <button type="button" class="seg-btn active" data-screen="auto">自动识别</button>
+                <button type="button" class="seg-btn" data-screen="panoramic">全景超宽长卷</button>
+                <button type="button" class="seg-btn" data-screen="single">单屏 / 后排屏</button>
+              </div>
+            </div>
+            <div class="diag-line" id="screenDiagText">当前视口：检测中...</div>
+          </div>
+        </div>
+
+        <!-- 右栏：原创作品认证卡 + 蓝牙手柄 + 交互手势与记录 -->
+        <div class="settings-col">
+          <div class="creator-card">
+            <div class="creator-tag" id="creatorEventTag">#理想大屏AI创意大赛</div>
+            <div class="creator-name-row">
+              <span class="creator-key">原创作者（理想社区昵称）</span>
+              <strong class="creator-nickname" id="creatorNickname">--</strong>
+            </div>
+            <div class="creator-meta-grid">
+              <div>
+                <span class="meta-k">作品名称</span>
+                <span class="meta-v" id="creatorTitle">火树银花 · 非遗打铁花</span>
+              </div>
+              <div>
+                <span class="meta-k">参赛方向</span>
+                <span class="meta-v" id="creatorTrack">B赛道 · 氛围场景方向</span>
+              </div>
+            </div>
+            <p class="creator-note" id="creatorDesc"></p>
+            <div class="compliance-pill">
+              纯网页动态交互 · 无联机无登录 · 不读取车辆及用户隐私数据
+            </div>
+          </div>
+
+          <div class="settings-block">
+            <div class="block-title">蓝牙手柄支持（二排 / 后排屏远距互动）</div>
+            <div class="gamepad-status-line" id="settingsGamepadStatus">当前未连接手柄（触屏随时可用）</div>
+            <div class="car-tip">
+              支持协议：标准蓝牙 HID / XInput 映射主流手柄（Xbox / PS / Switch Pro / 北通 / 小鸡等标准模式）。摇杆移动星光，按住 A / RT 泼洒打铁花，X 放烟花，Y 放孔明灯，B 盛典齐放，LB / RB 切换场景，Start 打开设置。
+            </div>
+          </div>
+
+          <div class="settings-block">
+            <div class="block-title">手势交互与累计祈福记录</div>
+            <div class="gesture-list">
+              <span><b>横划/任意滑屏</b>：单指或多指同步泼洒千度非遗打铁花</span>
+              <span><b>轻点夜空</b>：在指尖绽放六大形态国风/2027祝福烟花</span>
+              <span><b>底部向上滑动</b>：亲手放飞祈福孔明灯（点击灯身可点亮）</span>
+            </div>
+            <div class="diag-line" id="statsLine">累计互动：铁花 0 束 · 烟花 0 枚 · 祈福灯 0 盏</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
